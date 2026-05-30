@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vue Search App</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body {font-family: Arial, sans-serif; background:#f4f4f4; margin:0; padding:40px;}
+    .container {max-width:900px; margin:auto; background:white; padding:30px; border-radius:8px;}
+    h1 {font-size:36px;}
+    input {width:100%; padding:15px; font-size:18px; margin-bottom:20px; border:1px solid #ccc; border-radius:5px;}
+    .count {font-weight:bold; margin-bottom:30px;}
+    .article {border-bottom:1px solid #ddd; padding:20px 0;}
+    .article h2 {margin-bottom:5px;}
+    .date {color:#555; font-style:italic; margin-bottom:10px;}
+    mark {background-color:#ffd84d; padding:2px;}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="container">
+    <h1>Search</h1>
+    <input type="text" v-model="searchText" placeholder="Search articles..." />
+    <p class="count">{{ filteredArticles.length }} posts were found.</p>
+
+    <div class="article" v-for="article in filteredArticles" :key="article.title">
+      <h2 v-html="highlight(article.title)"></h2>
+      <p class="date">{{ article.date }}</p>
+      <p v-html="highlight(article.body)"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      searchText: "",
+      articles: [
+        {
+          title: "This is an attempt to join sowlutions team",
+          date: "May 30, 2026",
+          body: "My name is Hassan Issa and i am assigned to create a search box where users can type in keywords or phrases that returns results with the text being searched for highlighted"
+        },
+        {
+          title: "Random Text",
+          body: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software including versions of Lorem Ipsum."
+        },
+      ]
+    };
+  },
+  computed: {
+    filteredArticles() {
+      if (this.searchText.trim() === "") return this.articles;
+      return this.articles.filter(article =>
+        (article.title + " " + article.body)
+          .toLowerCase()
+          .includes(this.searchText.toLowerCase())
+      );
+    }
+  },
+  methods: {
+    highlight(text) {
+      if (!this.searchText.trim()) return text;
+      const regex = new RegExp(`(${this.searchText})`, "gi");
+      return text.replace(regex, "<mark>$1</mark>");
+    }
+  }
+}).mount("#app");
+</script>
+</body>
+</html>
